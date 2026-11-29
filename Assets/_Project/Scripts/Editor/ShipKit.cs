@@ -186,7 +186,10 @@ namespace Jupiter.EditorTools
             go.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
             if (axisEuler.HasValue) go.transform.rotation = Quaternion.Euler(axisEuler.Value);
             go.GetComponent<Renderer>().sharedMaterial = mat;
-            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            // A primitive cylinder comes with a CapsuleCollider, and a capsule wider than it is tall becomes a sphere:
+            // a flat pad would get an invisible dome over it. Use the cylinder's own mesh for the collision instead.
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            if (collider) go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
             go.isStatic = true;
             return go;
         }

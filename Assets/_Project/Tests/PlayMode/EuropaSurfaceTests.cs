@@ -131,6 +131,27 @@ namespace Jupiter.Tests
             Assert.AreEqual(NeedleState.Dead, needle.Brain.State);
         }
 
+        [UnityTest]
+        public IEnumerator HalcyonKeypad_CanBeWalkedUpTo()
+        {
+            // Regression: the pad's collider used to be a 9 m invisible dome that kept Sam off the pad.
+            var keypad = Object.FindAnyObjectByType<KeypadTerminal>().transform;
+            Vector3 front = keypad.position + Vector3.back * 0.9f;
+            Teleport(new Vector3(front.x, front.y + 1f, front.z - 9f));
+            var cc = player.GetComponent<CharacterController>();
+            for (float t = 0f; t < 6f; t += Time.deltaTime)
+            {
+                Vector3 to = front - player.transform.position;
+                to.y = 0f;
+                if (to.magnitude < 0.3f) break;
+                cc.Move(to.normalized * 3f * Time.deltaTime + Vector3.down * 3f * Time.deltaTime);
+                yield return null;
+            }
+            Vector3 left = front - player.transform.position;
+            left.y = 0f;
+            Assert.Less(left.magnitude, 0.6f, "Sam can walk across the pad to the hatch keypad");
+        }
+
         const int EuropaCount = 10;
 
         /// <summary>The ten Stalkers of the first ambush (the drill-site wave waits separately).</summary>
